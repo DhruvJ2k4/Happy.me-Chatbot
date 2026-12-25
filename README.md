@@ -1,156 +1,78 @@
-# 😊 Happy.me – Emotion-Aware Conversational Chatbot
+<p><img src=".github/readme/banner.svg" width="100%" alt="Happy.me, with a moving face drawn out of the project's own code"></p>
 
-> Real-time facial emotion recognition meets empathetic AI conversations.
+A chat companion that looks at your face before it answers. It takes ten quick photos, works out your mood, and writes back with that in mind.
 
----
+[How it works](#how-it-works) &nbsp; [Run it](#run-it) &nbsp; [What it gets wrong](#what-it-cant-do-yet)
 
-## 🚀 Overview
+**July 2025: student project.** In December 2026 I repaired the install and the chat memory, which had only been keeping your first message. One file is still missing, see below.
 
-**Happy.me** is a full-stack AI chatbot that leverages real-time webcam-based emotion detection and conversational intelligence to deliver empathetic, and context-aware experiences. The chatbot dynamically adjusts its responses based on the user’s detected emotions and provides features such as secure authentication and exportable chat history.
+> Happy.me is a student experiment. It isn't medical advice or therapy. If you're struggling, please talk to someone you trust or a local helpline.
 
----
+## How it works
 
-## 🧠 Features
+One photo catches you mid-blink. So it takes ten, reads each one, and goes with the mood it saw most often.
 
-- 🎥 Real-time facial emotion recognition via webcam
-- 💬 Emotion-aware Gemini conversational AI
-- 📤 Chat export as PDF and Word
-- 🔐 Secure JWT-based authentication
-- 📱 Responsive UI built with modern React stack
+<p><img src=".github/readme/how.svg" width="100%" alt="Ten photos, then MediaPipe finds the face, an Xception model reads one of seven moods, the most common wins, and Gemini writes the reply"></p>
 
----
+The seven moods are angry, disgust, fear, happy, neutral, sad and surprise. The reply comes from Google's Gemini, which gets your message, the mood, and the chat so far. Say "bye" and it writes itself a short summary, so next time it remembers what you talked about.
 
-## 🏗️ Tech Stack
+| Read first | What's in it |
+|---|---|
+| [`routers/emotion.py`](backend/app/routers/emotion.py) | Ten photos in, one mood out |
+| [`utils/gemini.py`](backend/app/utils/gemini.py) | What Gemini is told, and how chats are remembered |
+| [emotion_model](https://github.com/DhruvJ2k4/emotion_model) | The model that reads faces, in its own repo |
 
-| Layer                  | Stack                                    |
-|------------------------|------------------------------------------|
-| Frontend               | Next.js, TypeScript, Tailwind CSS        |
-| Backend                | FastAPI (Python), SQLite/PostgreSQL      |
-| Chatbot Model          | Gemini API, NLTK, Spacy                  |
-| Computer Vision Model  | CNN-based emotion detection using PyTorch|
-| Export                 | ReportLab, python-docx for file export   |
+## Run it
 
----
+> **You can't run the whole thing yet.** The trained file, `cnn_full_model.pth`, isn't in either repo. The web app and the server's code both work, but without that file the server won't start.
 
-## 📁 Project Structure
-
-```
-Happy.me-Chatbot/
-├── backend/
-│   └── app/
-│       ├── main.py
-│       ├── emotion/
-│       ├── chatbot/
-│       ├── export/
-│       ├── auth/
-│       └── models/
-└── frontend/
-    ├── pages/
-    ├── components/
-    ├── hooks/
-    └── public/
-```
-
-## ⚙️ Installation
-
-### Backend
+If you have the file, or train your own, you need Python 3.10, Node, a Postgres database and a Gemini key.
 
 ```bash
-cd backend
-python -m venv venv
-source venv/bin/activate  # For Windows: venv\Scripts\activate
+git clone --recurse-submodules https://github.com/DhruvJ2k4/Happy.me-Chatbot.git
+cd Happy.me-Chatbot
+python3.10 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-```
-
-### Frontend
-
-```bash
-cd frontend
-yarn install
-```
-
----
-
-## 🧪 Running Locally
-
-### Backend (FastAPI)
-
-```bash
 cd backend
-uvicorn app.main:app --reload
 ```
 
-### Frontend (Next.js)
+Put `cnn_full_model.pth` in `backend/app/emotion_model/emotion_model/`, then make `backend/.env`:
+
+```bash
+DATABASE_HOSTNAME=localhost
+DATABASE_PORT=5432
+DATABASE_NAME=happyme
+DATABASE_USERNAME=postgres
+DATABASE_PASSWORD=
+SECRET_KEY=any-long-random-text
+ALGORITHM=HS256
+ACCESS_TOKEN_EXPIRE_MINUTES=30
+GEMINI_API_KEY=
+GEMINI_MODEL=gemini-1.5-flash
+```
+
+```bash
+PYTHONPATH=app/emotion_model/emotion_model uvicorn app.main:app --port 8000
+```
+
+The web app, in a second terminal:
 
 ```bash
 cd frontend
-yarn dev
+npm ci --legacy-peer-deps
+npm run dev
 ```
 
+Then open `localhost:3000`.
+
+## What it can't do yet
+
+- **It keeps one mood for everybody.** If two people use the same server, the second person's face changes the first person's replies.
+- A face isn't a feeling. The model learned from FER2013, a set of small grey face photos, and I have no accuracy figure for it.
+- Your photos go to the server you run. Your messages and mood go to Google.
+
+Varun Selvakumar worked on it too. MIT licence, see [`LICENSE`](LICENSE).
 
 ---
 
-## 🔐 Environment Variables
-
-### Backend `.env`
-```
-OPENAI_API_KEY=your_api_key
-SECRET_KEY=your_secret
-DATABASE_URL=sqlite:///./test.db
-ALLOWED_ORIGINS=http://localhost:3000
-```
-
-### Frontend `.env.local`
-```
-NEXT_PUBLIC_API_URL=http://localhost:8000
-```
-
-## 💬 Emotion-Aware AI Chatbot
-
-- Emotion is detected from the user’s webcam stream
-- Chat prompts are generated with emotional context
-- Supports Google’s Gemini as backend
-
-## 🐳 Docker Support
-
-### Example Docker Compose Setup
-
-```yaml
-version: "3"
-services:
-  backend:
-    build: ./backend
-    ports:
-      - "8000:8000"
-    env_file:
-      - ./backend/.env
-
-  frontend:
-    build: ./frontend
-    ports:
-      - "3000:3000"
-    env_file:
-      - ./frontend/.env.local
-```
-
-## 🛣️ Roadmap
-
-- [ ] Text-to-speech audio replies
-- [ ] Emotion trend visualization
----
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/your-feature-name`
-3. Commit your changes with conventional commit messages
-4. Push the branch and create a pull request
-
----
-
-## 📝 License
-
-MIT License © 2024
-
-## ✍️ Authors
-[Dhruv Kalpesh Jadav](https://github.com/DhruvJ2k4)
+More by dhruv: [ASL live words](https://github.com/DhruvJ2k4/ASL_liveWordsRecognition_webSockets) reads signs from a webcam, and [ElectricGuitar101](https://github.com/DhruvJ2k4/electricguitar101) listens to a guitar.
