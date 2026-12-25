@@ -1,0 +1,3 @@
+[submodule "backend/app/emotion_model/emotion_model"]
+	path = backend/app/emotion_model/emotion_model
+	url = https://github.com/DhruvJ2k4/emotion_model.git
