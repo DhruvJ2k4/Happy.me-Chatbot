@@ -4,6 +4,7 @@ import time
 import nltk
 from fastapi import Depends
 from sqlalchemy.orm import Session
+from sqlalchemy.orm.attributes import flag_modified
 from app.db.database import get_db
 from app.db.models import User
 from app.config import settings
@@ -32,6 +33,7 @@ def save_chat_summary(user_name: str, new_summary: dict, db: Session = Depends(g
         user.summary_file = []
 
     user.summary_file.append(new_summary)
+    flag_modified(user, "summary_file")  # a change inside a JSON column isn't noticed by itself
     db.commit()
     return user.summary_file
 
@@ -72,6 +74,7 @@ def update_chat_history(user_name: str, user_input: str, bot_response: str, emot
         "bot_response": bot_response,
         "emotion": emotion
     })
+    flag_modified(user, "chat_history")
 
     db.commit()
     return user.chat_history
@@ -134,11 +137,5 @@ def mental_health_chatbot(user_name: str, user_input: str, emotion: str, db: Ses
 
     AI:""")
 
-    bot_response = response.text.strip()
-
-    update_chat_history(user_name, user_input, bot_response, emotion, db)
-
-    if user_input.lower() in ["bye", "exit", "quit", "see you", "talk to you later", "ttyl", "goodbye"]:
-        generate_conversation_summary(user_name, chat_history, db)
-
-    return bot_response
+    # The chat route saves the reply and writes the summary at the end of a chat
+    return response.text.strip()

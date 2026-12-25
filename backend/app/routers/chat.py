@@ -31,13 +31,12 @@ def chat_with_bot(
 
     update_chat_history(user_name, user_input, response, emotion, db)
 
-    if user_input.lower() in {"bye", "exit", "quit", "bubye", "talk to you later", "sayonara", "c u", "see you", "ttyl", "okay bye"}:
+    if user_input.lower() in {"bye", "exit", "quit", "bubye", "talk to you later", "sayonara", "c u", "see you", "ttyl", "okay bye", "goodbye"}:
         farewell_message = "Take care! Remember, you are not alone."
 
-        chat_history = get_chat_summary(user_name, db)
-        generate_conversation_summary(user_name, chat_history, db)
+        generate_conversation_summary(user_name, current_user.chat_history, db)
         delete_chat_history(user_name, db)
 
-        return {"message": farewell_message, "chat_history": chat_history}
+        return {"message": farewell_message, "chat_history": get_chat_summary(user_name, db)}
 
     return {"message": response, "chat_history": get_chat_summary(user_name, db)}
