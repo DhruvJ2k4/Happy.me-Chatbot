@@ -1,4 +1,4 @@
-<p align="center"><a href="https://dhruvj2k4.github.io/#print-happy"><img width="147" src=".github/readme/happy.png" alt="A smiling flower for the ten-frame example"></a></p>
+<p align="center"><a href="https://dhruvj2k4.github.io/lab/#happy"><img width="147" src=".github/readme/happy.png" alt="A smiling flower for the ten-frame example"></a></p>
 
 # Happy.me
 
@@ -6,7 +6,7 @@
 
 What would change if a chat interface used a short sequence of facial expressions as another input? This experiment aggregates seven possible expression labels across ten photos and passes the most frequent label to Gemini alongside the conversation.
 
-[Advance ten illustrated frames](https://dhruvj2k4.github.io/#print-happy) and see which category wins the vote. This example runs locally with synthetic labels and uses no camera.
+[Change the ten sample expressions](https://dhruvj2k4.github.io/lab/#happy) and see which category wins the vote. This example runs locally with synthetic labels and uses no camera.
 
 > **Privacy and scope** · Use only with consent, in a private, single-user environment. Frames go to the server you run. Chat text and the selected label go to Google. The server shares one expression state across sessions. A facial expression cannot establish how someone feels. This project provides no medical advice or therapy.
 
